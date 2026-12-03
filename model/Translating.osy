@@ -1,0 +1,102 @@
+namespace Osysharp.Localization;
+
+// A translator's desk. Two kinds of words, one desk:
+//
+//   ① THE APP'S OWN WORDS — every text the compiler found (a button, a heading, a mail's subject), each with where it
+//     is and what surrounds it. Their BASE is the checked-in `locales/<language>.osy`, which a compile loads; staff
+//     OVERRIDE one here, and an override is data, so a recompile never overwrites it. A recompile that changed a text's
+//     source leaves its override STALE: kept, shown beside the text that replaced it, and no longer served.
+//   ② THE APP'S DATA — every `[Translatable]` member of every row (a product's name, a shelf's blurb), with its
+//     translation in the language: missing, done, or STALE when the source text was edited after it was translated.
+//
+//
+// ── words staff WRITE in each language ────────────────────────────────────────────────────────────────────────────
+//
+// ③ Some words are neither the app's text nor a row's `[Translatable]` value: staff write them afresh in each
+//   language, somewhere else in the app — a mail's paragraph changed at a shop's desk (kept per language, because a
+//   Swedish customer is mailed the Swedish words). The desk cannot know where an app keeps those, so the app says:
+//
+//     app.Translations = new TranslationsSetup { Written = [ new MyMailWords() ] };
+//
+//   and the desk lists every one that is written in some of the app's languages and not in the others — a reader in
+//   a missing language gets the template's own words, which is not what staff chose for everyone else.
+
+/// The translator's desk at work: the app's words and data in one language, what needs doing, and the staff-written
+/// words the app lists — read and written through the reader's own rules.
+public static class Translating {
+  /// Every text of the app in `language`, with its context and what a reader there sees now — only what needs doing
+  /// (not translated, or out of date) unless `everything`.
+  public static List<TextRow> Texts(string language, bool everything) {
+    var overrides = TextOverride.Where(o => o.Language == language).ToList();
+    var rows = new List<TextRow>();
+    var known = new List<string>();
+    foreach (var t in Translation.Texts(language)) {
+      known.Add(t.Id);
+      var o = overrides.FirstOrDefault(x => x.MessageId == t.Id);
+      var state = o != null ? TranslationState.Overridden
+        : t.Base == "" ? TranslationState.Missing
+        : t.BaseStale ? TranslationState.Stale
+        : TranslationState.Done;
+      if (!everything && state != TranslationState.Missing && state != TranslationState.Stale) { continue; }
+      var where = t.Role + (t.Where == "" ? "" : " · " + t.Where) + (t.Owner == "" ? "" : " · " + t.Owner);
+      rows.Add(new TextRow { Id = t.Id, Source = t.Source, Where = where, Neighbours = t.Neighbours, Holes = t.Holes,
+                             MaxLength = t.MaxLength, Base = t.Base, State = state, Plural = t.Plural,
+                             Current = o != null ? o.Text : t.Base != "" ? t.Base : t.Source });
+    }
+    // An override whose text is gone: its source changed (so did its id). Kept, and shown, until someone clears it.
+    foreach (var o in overrides.Where(x => !known.Contains(x.MessageId))) {
+      rows.Add(new TextRow { Id = o.MessageId, Source = o.Source, Where = "no longer in the app — its words changed",
+                             Current = o.Text, State = TranslationState.Stale, Orphan = true });
+    }
+    return rows;
+  }
+
+  /// One page (from 0) of the translatable values of the app's data in `language` that the reader may read — only what
+  /// needs doing unless `everything`. A page is up to `DataPageSize` rows of one entity (only rows with something to do,
+  /// unless `everything`), so a catalogue of any size is read a page at a time, in the one language being worked on.
+  public static List<DataRow> Data(string language, bool everything, int page) {
+    var rows = new List<DataRow>();
+    foreach (var d in Translation.Data(language, everything, page, DataPageSize)) {
+      var state = d.Text == "" ? TranslationState.Missing : d.Stale ? TranslationState.Stale : TranslationState.Done;
+      if (!everything && state == TranslationState.Done) { continue; }
+      var entity = d.Entity.Contains(".") ? d.Entity.Substring(d.Entity.LastIndexOf(".") + 1) : d.Entity;
+      rows.Add(new DataRow { Entity = d.Entity, Row = d.Row, Field = d.Field, Where = d.Label == d.Source && d.Field != "Name" && d.Field != "Title" ? $"{entity} · {d.Field}" : $"{entity} · {d.Label} · {d.Field}",
+                             Source = d.Source, Text = d.Text, State = state });
+    }
+    return rows;
+  }
+
+  /// How many rows of data a page of the desk holds.
+  private const int DataPageSize = 50;
+
+  /// How many pages of data there are for the reader in `language` — of what needs doing, unless `everything`.
+  public static int DataPages(string language, bool everything) {
+    return Translation.DataPages(language, everything, DataPageSize);
+  }
+
+  /// A value's words in `language` — "" takes the translation away, and the reader sees the source again.
+  public static void WriteData(string entity, Guid row, string field, string language, string text) {
+    Translation.SetData(entity, row, field, language, text.Trim());
+  }
+
+  /// Whether the app lists any place staff write words per language (`app.Translations`).
+  public static bool AnyWritten() {
+    return App.Setting<TranslationsSetup>().Written.Count > 0;
+  }
+
+  /// The staff-written words of the app — only those written in some of its languages and not in all, unless
+  /// `everything`. In EVERY direction: words written only in Swedish are missing in the source language too.
+  public static List<WrittenRow> Written(bool everything) {
+    var rows = new List<WrittenRow>();
+    foreach (var place in App.Setting<TranslationsSetup>().Written) {
+      foreach (var w in place.Written()) {
+        var missing = App.Languages.Where(l => !w.Languages.Contains(l)).ToList();
+        if (!everything && (missing.Count == 0 || w.Languages.Count == 0)) { continue; }
+        rows.Add(new WrittenRow { Where = w.Where, WrittenIn = string.Join(", ", w.Languages.Select(l => l.ToUpper())),
+                                  MissingIn = string.Join(", ", missing.Select(l => l.ToUpper())), WriteAt = w.WriteAt,
+                                  State = missing.Count == 0 ? TranslationState.Done : TranslationState.Missing });
+      }
+    }
+    return rows;
+  }
+}

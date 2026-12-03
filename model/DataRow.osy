@@ -1,0 +1,13 @@
+namespace Osysharp.Localization;
+
+/// One translatable value of one row on the desk.
+public class DataRow {
+  public string Entity = "";
+  public Guid Row;
+  public string Field = "";
+  /// "Product · Kiambu AA · Summary".
+  public string Where = "";
+  public string Source = "";
+  public string Text = "";
+  public TranslationState State = TranslationState.Missing;
+}

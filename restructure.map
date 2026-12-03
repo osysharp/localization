@@ -1,0 +1,11 @@
+# restructure.map — written by `osy restructure --apply`: old key -> new key, one line per moved declaration.
+# Read by the deploy and by repository checks that key by name. Keep it until the deployed move has passed them.
+Osysharp.Localization.ClearOverride -> Osysharp.Localization.TextOverride.Clear
+Osysharp.Localization.DataPageSize -> Osysharp.Localization.Translating.DataPageSize
+Osysharp.Localization.OverrideText -> Osysharp.Localization.TextOverride.Write
+Osysharp.Localization.TranslateData -> Osysharp.Localization.Translating.WriteData
+Osysharp.Localization.TranslationData -> Osysharp.Localization.Translating.Data
+Osysharp.Localization.TranslationDataPages -> Osysharp.Localization.Translating.DataPages
+Osysharp.Localization.TranslationTexts -> Osysharp.Localization.Translating.Texts
+Osysharp.Localization.TranslationWritten -> Osysharp.Localization.Translating.Written
+Osysharp.Localization.TranslationsWrittenAnywhere -> Osysharp.Localization.Translating.AnyWritten

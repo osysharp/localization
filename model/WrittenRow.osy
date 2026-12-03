@@ -1,0 +1,13 @@
+namespace Osysharp.Localization;
+
+/// One piece of staff-written words on the desk: the languages it is written in and the ones it is not.
+public class WrittenRow {
+  public string Where = "";
+  /// The languages it IS written in: "EN".
+  public string WrittenIn = "";
+  /// The app's languages it is NOT written in: "SV" — a reader there gets the template's own words.
+  public string MissingIn = "";
+  public string? WriteAt;
+  /// Missing in some language, or written in every one.
+  public TranslationState State = TranslationState.Missing;
+}

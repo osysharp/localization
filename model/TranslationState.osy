@@ -1,0 +1,13 @@
+namespace Osysharp.Localization;
+
+/// Where a text or a value stands in one language.
+public enum TranslationState {
+  /// Nothing in this language yet — the reader sees the source words.
+  [Label("Not translated")] Missing,
+  /// Its source changed after it was translated.
+  [Label("Out of date")] Stale,
+  /// Translated (in the locale file, or in the data).
+  [Label("Translated")] Done,
+  /// Staff's words, in place of the locale file's.
+  [Label("Changed here")] Overridden,
+}

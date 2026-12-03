@@ -1,0 +1,11 @@
+namespace Osysharp.Localization;
+
+/// Words staff wrote in the app, in each language they wrote them in — one mail paragraph, say.
+public class WrittenWords {
+  /// What they are and where: "Mail · Order confirmation · Intro".
+  public string Where = "";
+  /// The languages they are written in (`en`, `sv`).
+  public List<string> Languages = [];
+  /// Where staff write them, when the app has a page for it ("/staff/desk") — the desk links there.
+  public string? WriteAt;
+}

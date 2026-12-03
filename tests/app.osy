@@ -3,6 +3,6 @@
 app TranslationsKitTests {
   model "model/**/*.osy";
   tests "**/*.test.osy";
-  use Osysharp.Localization@0;
+  use Osysharp.Localization@1;
   use Osysharp.Ui;
 }

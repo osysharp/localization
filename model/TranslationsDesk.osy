@@ -28,18 +28,18 @@ public component TranslationsDesk() {
 
   on mount {
     language = App.Languages.Where(l => l != App.Languages[0]).FirstOrDefault() ?? "";
-    hasWritten = TranslationsWrittenAnywhere();
+    hasWritten = Translating.AnyWritten();
     Load();
   }
   action Load() {
     if (language == "") { return; }
     if (showing == "data") {
-      pages = TranslationDataPages(language, everything);
+      pages = Translating.DataPages(language, everything);
       if (page >= pages) { page = pages > 0 ? pages - 1 : 0; }
-      values = TranslationData(language, everything, page);
+      values = Translating.Data(language, everything, page);
     }
-    else if (showing == "written") { written = TranslationWritten(everything); }
-    else { texts = TranslationTexts(language, everything); }
+    else if (showing == "written") { written = Translating.Written(everything); }
+    else { texts = Translating.Texts(language, everything); }
   }
   action Pick(string l) { language = l; editing = ""; note = ""; page = 0; Load(); }
   // A tab shows its own work: what was saved on another one is not news here.
@@ -51,7 +51,7 @@ public component TranslationsDesk() {
   action Edit(string key, string current) { editing = key; draft = current; problem = ""; }
   action SaveText(TextRow t) {
     try {
-      OverrideText(t.Id, language, draft);
+      TextOverride.Write(t.Id, language, draft);
       editing = "";
       note = "Saved — readers see it now.";
       Load();
@@ -60,12 +60,12 @@ public component TranslationsDesk() {
     }
   }
   action Reset(TextRow t) {
-    ClearOverride(t.Id, language);
+    TextOverride.Clear(t.Id, language);
     note = t.Orphan ? "Cleared." : "Back to the words in the app's locale file.";
     Load();
   }
   action SaveValue(DataRow d) {
-    TranslateData(d.Entity, d.Row, d.Field, language, draft);
+    Translating.WriteData(d.Entity, d.Row, d.Field, language, draft);
     editing = "";
     note = "Saved.";
     Load();

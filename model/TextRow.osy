@@ -1,0 +1,21 @@
+namespace Osysharp.Localization;
+
+/// One text of the app on the desk.
+public class TextRow {
+  public string Id = "";
+  public string Source = "";
+  /// What it is and where: "button · /checkout · ShopCheckout".
+  public string Where = "";
+  public string Neighbours = "";
+  public string Holes = "";
+  public int MaxLength = 0;
+  /// What a reader in the language sees now.
+  public string Current = "";
+  /// The locale file's words, if any.
+  public string Base = "";
+  public TranslationState State = TranslationState.Missing;
+  /// A text with a count has one form per plural category: translated in the locale file, not here.
+  public bool Plural = false;
+  /// An override of a text that is no longer in the app (its source changed) — kept until it is cleared.
+  public bool Orphan = false;
+}

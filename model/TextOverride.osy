@@ -1,0 +1,37 @@
+namespace Osysharp.Localization;
+
+/// A text's words in one language, as staff overrode them after the compile — served instead of the checked-in
+/// translation. Keyed by the text's message id (its role and source words), so a text whose source changed has a NEW
+/// id, and its old override is stale rather than wrong.
+[Authority(Extensible)]
+[Unique(MessageId, Language)]
+public entity TextOverride {
+  [Required, MaxLength(16)] string MessageId;
+  [Required, MaxLength(35)] string Language;
+  [Required, MaxLength(4000)] string Text;
+  /// The source words it translates, when it was written — what the desk shows for a stale one.
+  [Required, MaxLength(4000)] string Source;
+  DateTime WrittenAt;
+  security { allow read, create, update, delete when EditsTranslations; }
+
+  /// Staff's own words for a text in `language`, in place of the locale file's — refused when they would not work
+  /// (a placeholder dropped or invented, markup, nothing at all).
+  public static void Write(string id, string language, string text) {
+    var problem = Translation.Problems(id, text);
+    if (problem != "") { throw new ValidationException(problem); }
+    var source = Translation.Texts(language).Where(t => t.Id == id).Select(t => t.Source).FirstOrDefault() ?? "";
+    var existing = TextOverride.Where(o => o.MessageId == id && o.Language == language).FirstOrDefault();
+    if (existing == null) {
+      new TextOverride { MessageId = id, Language = language, Text = text.Trim(), Source = source, WrittenAt = DateTime.UtcNow };
+    } else {
+      existing.Text = text.Trim();
+      existing.Source = source;
+      existing.WrittenAt = DateTime.UtcNow;
+    }
+  }
+
+  /// Back to the locale file's words (or, for a stale override, gone).
+  public static void Clear(string id, string language) {
+    foreach (var o in TextOverride.Where(x => x.MessageId == id && x.Language == language).ToList()) { o.Delete(); }
+  }
+}

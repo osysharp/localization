@@ -27,7 +27,7 @@ What a Swedish reader then sees — the locale file's words, the desk's override
 ```osy
 app Cafe {
   use Osysharp.Ui;
-  use Osysharp.Localization@0;
+  use Osysharp.Localization@1;
   …
 }
 ```
@@ -55,10 +55,12 @@ app.Translations = new TranslationsSetup { Written = [ new MyMailWords() ] };   
 
 ## Source and package
 
-- Source: `model/Translations.osy` (the overrides, the lists the desk reads, `TranslationsSetup`) and
-  `model/ui/Desk.osy` (`TranslationsDesk`).
+- Source: `model/Translating.osy` (what the desk reads and writes: `Translating.Texts`, `.Data`, `.WriteData`,
+  `.Written`), `model/TextOverride.osy` (an override, `TextOverride.Write`/`.Clear`), `model/EditsTranslations.osy` (who
+  may), `model/TranslationsSetup.osy` with `IWrittenWords` and `WrittenWords` (staff-written words), the desk's rows
+  (`TextRow`, `DataRow`, `WrittenRow`, `TranslationState`) and `model/TranslationsDesk.osy` (`TranslationsDesk`).
 - Tests: `tests/` — a small café app in English and Swedish; `translations-ui.test.osy` drives the desk in a browser.
-- Package: `use Osysharp.Localization@0;` — `osy lock` fetches the release archive from this repository's releases.
+- Package: `use Osysharp.Localization@1;` — `osy lock` fetches the release archive from this repository's releases.
 
 Fork it to build your own desk: copy the folder into your app's `kits/`, keep the package name or change it, and your
 app resolves it from there.
@@ -73,13 +75,13 @@ using Osysharp.Localization;
 [Test(Cafe)]
 void the_desk_lists_what_is_not_translated_with_where_it_is() {
   runas (Anna) {
-    var missing = TranslationTexts("sv", false);
+    var missing = Translating.Texts("sv", false);
     var order = Row(missing, "Order at the counter");
     Assert.Equal(TranslationState.Missing, order.State);
     Assert.Contains("/", order.Where);                          // a route: where it is
     Assert.False(missing.Any(r => r.Source == "Today's menu"));   // the locale file translates it
 
-    var all = TranslationTexts("sv", true);
+    var all = Translating.Texts("sv", true);
     Assert.Equal("Dagens meny", Row(all, "Today's menu").Current);
     Assert.Equal(TranslationState.Done, Row(all, "Today's menu").State);
   }
@@ -94,15 +96,15 @@ using Osysharp.Localization;
 [Test(Cafe)]
 void an_override_wins_over_the_locale_file_and_can_be_taken_back() {
   runas (Anna) {
-    var menu = Row(TranslationTexts("sv", true), "Today's menu");
-    OverrideText(menu.Id, "sv", "Meny i dag");
-    var after = Row(TranslationTexts("sv", true), "Today's menu");
+    var menu = Row(Translating.Texts("sv", true), "Today's menu");
+    TextOverride.Write(menu.Id, "sv", "Meny i dag");
+    var after = Row(Translating.Texts("sv", true), "Today's menu");
     Assert.Equal(TranslationState.Overridden, after.State);
     Assert.Equal("Meny i dag", after.Current);
     Assert.Equal("Dagens meny", after.Base);                    // the locale file's words are still the base
 
-    ClearOverride(menu.Id, "sv");
-    Assert.Equal("Dagens meny", Row(TranslationTexts("sv", true), "Today's menu").Current);
+    TextOverride.Clear(menu.Id, "sv");
+    Assert.Equal("Dagens meny", Row(Translating.Texts("sv", true), "Today's menu").Current);
   }
 }
 ```
@@ -115,9 +117,9 @@ using Osysharp.Localization;
 [Test(Cafe)]
 void an_override_that_would_not_work_is_refused() {
   runas (Anna) {
-    var order = Row(TranslationTexts("sv", true), "Order at the counter");
-    Assert.Throws<ValidationException>(() => OverrideText(order.Id, "sv", "<b>Beställ</b> i kassan"));
-    Assert.Throws<ValidationException>(() => OverrideText(order.Id, "sv", "   "));
+    var order = Row(Translating.Texts("sv", true), "Order at the counter");
+    Assert.Throws<ValidationException>(() => TextOverride.Write(order.Id, "sv", "<b>Beställ</b> i kassan"));
+    Assert.Throws<ValidationException>(() => TextOverride.Write(order.Id, "sv", "   "));
   }
 }
 ```

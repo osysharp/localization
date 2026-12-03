@@ -1,0 +1,7 @@
+namespace Osysharp.Localization;
+
+/// A place in the app where staff write words once per language. List it in `app.Translations`.
+public interface IWrittenWords {
+  /// Everything written there, each with the languages it is written in.
+  List<WrittenWords> Written();
+}

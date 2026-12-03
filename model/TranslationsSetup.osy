@@ -1,0 +1,8 @@
+namespace Osysharp.Localization;
+
+/// What the desk looks after beyond the app's text and its `[Translatable]` data.
+[AppSetting("Translations")]
+public class TranslationsSetup {
+  /// The places staff write words per language — each lists what it holds.
+  public List<IWrittenWords> Written = [];
+}

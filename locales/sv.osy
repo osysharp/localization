@@ -8,6 +8,7 @@ translations sv {
   /// ConfirmStep · a button's label · at most ~12 characters
   /// shown through Button.label
   /// also in SettingNumber
+  /// also in SettingText
   /// also in TranslationsDesk
   button "Cancel" => "Avbryt";
 
@@ -20,6 +21,11 @@ translations sv {
   /// shown through Drawer.previousLabel
   /// also in TranslationsDesk
   button "Previous" => "Föregående";
+
+  // ── Osysharp.Localization.Translating.Texts ──
+  /// Osysharp.Localization.Translating.Texts · a control's name for screen readers
+  /// shown through TextRow.Where
+  accessibleName "no longer in the app — its words changed" => "finns inte längre i appen, texten har ändrats";
 
   // ── Osysharp.Localization.TranslationState ──
   /// Osysharp.Localization.TranslationState · a label (a field, a list item, a menu entry) · at most ~18 characters
@@ -44,14 +50,9 @@ translations sv {
   /// shown through Button.label
   /// beside: "Edited", "Discard"
   /// also in SettingNumber
+  /// also in SettingText
   /// also in SaveBar
-  /// also in TranslationsDesk
   button "Save" => "Spara";
-
-  // ── TranslationTexts ──
-  /// TranslationTexts · a control's name for screen readers
-  /// shown through TextRow.Where
-  accessibleName "no longer in the app — its words changed" => "finns inte längre i appen, texten har ändrats";
 
   // ── TranslationsDesk ──
   /// TranslationsDesk · a control's name for screen readers

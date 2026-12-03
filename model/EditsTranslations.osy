@@ -1,0 +1,12 @@
+namespace Osysharp.Localization;
+
+// ⚑ WHO MAY DO IT IS THE APP'S TO SAY — once, with `policy EditsTranslations => IsStaff;` (its own roles). Until it
+//   says, nobody overrides a text. `TextOverride` stays `[Authority(Extensible)]`, so an app may add grants of its own.
+//
+//   Listing the app's words asks the same question — only someone who may override one may list them (they include
+//   the words of signed-in pages and of mail) — and a data translation is written through the writer's own update
+//   rule for that row and member. Nothing here reaches a row its reader could not.
+
+/// Who overrides the app's words and translates its data at the desk. The app answers it once with its own roles:
+/// `policy EditsTranslations => IsStaff;`. Unanswered, nobody does.
+virtual policy EditsTranslations => false;
